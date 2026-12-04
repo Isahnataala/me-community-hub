@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ME Community Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#17243b}
+header{background:#123c35;color:white;padding:25px 18px}
+header h1{margin:0;font-size:25px}
+header p{color:#d6e9df}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:19px}
+input,textarea{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #ccd5dc;border-radius:8px;font-size:15px}
+button{background:#147b55;color:white;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;cursor:pointer}
+.task{border:1px solid #e0e8e5;padding:14px;border-radius:10px;margin:12px 0}
+.task p{color:#52616c}
+small{color:#64748b}
+footer{text-align:center;padding:25px;color:#718096}
+</style>
+</head>
+<body>
+<header>
+<h1>ME Community Hub</h1>
+<p>Connecting people. Building stronger communities.</p>
+</header>
+
+<main>
+<section class="card">
+<h2>Welcome to our community!</h2>
+<p>Discover community projects, volunteer, and make a difference.</p>
+</section>
+
+<section class="card">
+<h2>Create a Community Task</h2>
+<input id="taskName" placeholder="Enter task name">
+<textarea id="taskDesc" placeholder="Describe the task"></textarea>
+<button onclick="createTask()">Create Task</button>
+</section>
+
+<section class="card">
+<h2>Community Activities</h2>
+<div id="taskList"></div>
+</section>
+
+<section class="card">
+<h2>About Our Project</h2>
+<p>ME Community Hub helps people organize volunteering activities, join community projects, and track their progress.</p>
+<p><b>Team:</b> I012</p>
+<p><b>Hackathon:</b> Meta Earth HARBOR 2026</p>
+</section>
+</main>
+
+<footer>
+ME Community Hub © 2026 | Team I012
+</footer>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("communityTasks") || "[]");
+
+function saveTasks(){
+localStorage.setItem("communityTasks",JSON.stringify(tasks));
+}
+
+function createTask(){
+let name=document.getElementById("taskName").value.trim();
+let desc=document.getElementById("taskDesc").value.trim();
+
+if(!name || !desc){
+alert("Please enter a task name and description.");
+return;
+}
+
+tasks.push({
+id:Date.now(),
+name:name,
+desc:desc,
+joined:false,
+completed:false
+});
+
+saveTasks();
+document.getElementById("taskName").value="";
+document.getElementById("taskDesc").value="";
+renderTasks();
+}
+
+function joinTask(id){
+let task=tasks.find(t=>t.id===id);
+if(task) task.joined=true;
+saveTasks();
+renderTasks();
+}
+
+function completeTask(id){
+let task=tasks.find(t=>t.id===id);
+if(task && task.joined) task.completed=true;
+saveTasks();
+renderTasks();
+}
+
+function renderTasks(){
+let list=document.getElementById("taskList");
+
+if(tasks.length===0){
+list.innerHTML="<p>No activities yet. Create the first community task!</p>";
+return;
+}
+
+list.innerHTML=tasks.map(t=>`
+<div class="task">
+<h3>${escapeHTML(t.name)}</h3>
+<p>${escapeHTML(t.desc)}</p>
+<small>Status: ${t.completed?"Completed":t.joined?"Joined":"Open"}</small>
+<br><br>
+${!t.joined?`<button onclick="joinTask(${t.id})">Join Task</button>`:""}
+${t.joined && !t.completed?`<button onclick="completeTask(${t.id})">Mark Completed</button>`:""}
+${t.completed?"<b> ✓ Task completed</b>":""}
+</div>
+`).join("");
+}
+
+function escapeHTML(value){
+return value.replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+renderTasks();
+</script>
+</body>
+</html>
