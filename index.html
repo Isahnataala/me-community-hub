@@ -20,6 +20,10 @@ button{background:#147b55;color:white;border:0;padding:12px 17px;border-radius:8
 .task p{color:#52616c}
 small{color:#64748b}
 footer{text-align:center;padding:25px;color:#718096}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#e8f4ef;padding:15px 5px;border-radius:10px;text-align:center}
+.stat h2{font-size:25px;color:#147b55;margin:5px}
+.stat p{font-size:12px;margin:0}
 </style>
 </head>
 <body>
@@ -27,11 +31,28 @@ footer{text-align:center;padding:25px;color:#718096}
 <h1>ME Community Hub</h1>
 <p>Connecting people. Building stronger communities.</p>
 </header>
-
 <main>
 <section class="card">
 <h2>Welcome to our community!</h2>
 <p>Discover community projects, volunteer, and make a difference.</p>
+</section>
+
+<section class="card">
+<h2>Community Dashboard</h2>
+<div class="stats">
+<div class="stat">
+<h2 id="totalTasks">0</h2>
+<p>Total Tasks</p>
+</div>
+<div class="stat">
+<h2 id="joinedTasks">0</h2>
+<p>Joined Tasks</p>
+</div>
+<div class="stat">
+<h2 id="completedTasks">0</h2>
+<p>Completed Tasks</p>
+</div>
+</div>
 </section>
 
 <section class="card">
@@ -63,6 +84,12 @@ let tasks = JSON.parse(localStorage.getItem("communityTasks") || "[]");
 
 function saveTasks(){
 localStorage.setItem("communityTasks",JSON.stringify(tasks));
+}
+
+function updateStats(){
+document.getElementById("totalTasks").textContent=tasks.length;
+document.getElementById("joinedTasks").textContent=tasks.filter(t=>t.joined).length;
+document.getElementById("completedTasks").textContent=tasks.filter(t=>t.completed).length;
 }
 
 function createTask(){
@@ -104,6 +131,7 @@ renderTasks();
 
 function renderTasks(){
 let list=document.getElementById("taskList");
+updateStats();
 
 if(tasks.length===0){
 list.innerHTML="<p>No activities yet. Create the first community task!</p>";
